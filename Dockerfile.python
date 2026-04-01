@@ -1,0 +1,22 @@
+FROM python:3.11-slim
+
+ARG PYDICOM_TAG
+ARG HIGHDICOM_TAG
+
+RUN apt-get update && apt-get install -y git build-essential && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+
+# Clone and install pydicom from the current source release
+RUN git clone --branch ${PYDICOM_TAG} --depth 1 https://github.com/pydicom/pydicom.git && \
+    cd pydicom && \
+    pip install --no-cache-dir . && \
+    cd /src && rm -rf pydicom
+
+# Clone and install highdicom from the current source release
+RUN git clone --branch ${HIGHDICOM_TAG} --depth 1 https://github.com/ImagingDataCommons/highdicom.git && \
+    cd highdicom && \
+    pip install --no-cache-dir . && \
+    cd /src && rm -rf highdicom
+
+CMD ["bash"]

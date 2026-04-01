@@ -1,0 +1,150 @@
+# This file contains a language-neutral description of tests to be run
+# against each DICOM toolkit. Each environment will have a test runner
+# that parses this file and executes the tests using its native libraries.
+
+- id: cli-dcmdump-patient-name
+  description: "Verify that the toolkit's equivalent of 'dcmdump' can extract the PatientName."
+  # This test focuses on command-line interface (CLI) functionality.
+  category: cli
+  # Defines the command to be run. The test adapter in each language will
+  # map this abstract name to the actual executable (e.g., 'dcmdump', 'dcmjs dcmdump', 'python -m pydicom').
+  command: dcmdump
+  inputs:
+    # The input file for the test.
+    file: "test-data/CT-MONO2-16-implicit.dcm"
+    # Arguments to pass to the command.
+    args: ["(0010,0010)"]
+  assertions:
+    # Expected outcomes.
+    - type: exit_code
+      value: 0
+    - type: stdout_contains
+      value: "CompressedSamples^CT1"
+
+- id: api-read-patient-name
+  description: "Verify that the library's API can read the PatientName from a dataset."
+  # This test focuses on the core library API, not a command-line tool.
+  category: api
+  inputs:
+    file: "test-data/CT-MONO2-16-implicit.dcm"
+    tag: "(0010,0010)" # PatientName
+  assertions:
+    - type: tag_value_equals
+      value: "CompressedSamples^CT1"
+
+- id: api-validate-tid1500
+  description: "Use a high-level library to read and validate a TID 1500 SR."
+  # This is a higher-level test that may not be applicable to all libraries.
+  # A test runner can choose to skip tests based on category or ID.
+  category: iod-sr
+  # The 'high-level-reader' is an abstract operation that maps to a specific
+  # function in libraries like dcmqi or highdicom. dcmtk or pydicom might
+  # skip this test.
+  command: high-level-sr-reader
+  inputs:
+    file: "test-data/TID1500-SR.dcm"
+  assertions:
+    # The assertion here is more complex. We expect the tool to output a
+    # structured representation (like JSON) of the SR content, which we
+    # can then validate.
+    - type: exit_code
+      value: 0
+    - type: generated_json_matches_schema
+      schema: "schemas/tid1500-schema.json"
+
+- id: file-anonymize-and-compare
+  description: "Anonymize a DICOM file and ensure the output matches a reference."
+  category: cli
+  command: anonymizer
+  inputs:
+    file: "test-data/CT-MONO2-16-implicit.dcm"
+    output_file: "anonymized.dcm"
+  assertions:
+    - type: exit_code
+      value: 0
+    - type: files_are_identical
+      file_a: "anonymized.dcm"
+      file_b: "test-data/CT-MONO2-16-implicit-anonymized-ref.dcm"
+
+- id: cli-dcmdump-complex-pn
+  description: "Verify parsing of a complex 5-component DICOM Patient Name."
+  category: cli
+  command: dcmdump
+  inputs:
+    file: "test-data/complex-pn.dcm"
+    args: ["(0010,0010)"]
+  assertions:
+    - type: exit_code
+      value: 0
+    - type: stdout_contains
+      value: "Doe^John^Middle^Dr.^Jr."
+
+- id: cli-dcmdump-utf8-chars
+  description: "Verify correct handling of UTF-8 encoded strings (ISO_IR 192)."
+  category: cli
+  command: dcmdump
+  inputs:
+    file: "test-data/utf8-chars.dcm"
+    args: ["+U8", "(0010,0010)"]
+  assertions:
+    - type: exit_code
+      value: 0
+    - type: stdout_contains
+      value: "Müller^Jürgen"
+
+- id: cli-dcmdump-datetime
+  description: "Verify parsing of DICOM Date (DA) and Time (TM) value representations."
+  category: cli
+  command: dcmdump
+  inputs:
+    file: "test-data/datetime.dcm"
+    args: ["(0008,0020)"]
+  assertions:
+    - type: exit_code
+      value: 0
+    - type: stdout_contains
+      value: "20231025"
+
+- id: cli-dcmdump-no-meta-header
+  description: "Verify behavior when reading a DICOM file with no file meta information."
+  category: cli
+  command: dcmdump
+  inputs:
+    file: "test-data/no-meta.dcm"
+    args: ["(0010,0010)"]
+  assertions:
+    # Behavior here is highly implementation-dependent.
+    # pydicom: Should succeed by assuming implicit VR, little endian.
+    # dcmtk: Should fail because it's strict about meta headers.
+    # We will check for success (exit 0) and the patient name.
+    # A failure in dcmtk will be caught as a test 'fail' status, which is what we want to see.
+    - type: exit_code
+      value: 0
+    - type: stdout_contains
+      value: "No^Meta"
+
+- id: cli-dcmdump-big-endian
+  description: "Verify reading of an Explicit VR Big Endian file."
+  category: cli
+  command: dcmdump
+  inputs:
+    file: "test-data/explicit-big-endian.dcm"
+    args: ["(0010,0010)"]
+  assertions:
+    - type: exit_code
+      value: 0
+    - type: stdout_contains
+      value: "BIG^ENDIAN"
+
+- id: cli-dcmdump-latin1-chars
+  description: "Verify correct handling of Latin-1 encoded strings (ISO_IR 100)."
+  category: cli
+  command: dcmdump
+  inputs:
+    file: "test-data/latin1-chars.dcm"
+    args: ["+U8", "(0010,0010)"]
+  assertions:
+    - type: exit_code
+      value: 0
+    - type: stdout_contains
+      value: "René^Test"
