@@ -115,26 +115,30 @@ except Exception as e:
 
 def run_test(env, test):
     print(f"  Running: {test['id']} ... ", end="", flush=True)
-    
+
     # We currently skip tests classified purely as 'api' unless they have a command mapping
     category = test.get('category', '')
     if category == 'api' and 'command' not in test:
-        print("SKIPPED (API tests require explicit adapter bindings)")
-        return "skipped"
+        reason = "API tests require explicit adapter bindings"
+        print(f"SKIPPED ({reason})")
+        return {"status": "skipped", "stdout": "", "stderr": "", "skip_reason": reason}
 
     command_key = test.get('command')
     if not command_key or command_key not in COMMAND_MAPPINGS:
-        print(f"SKIPPED (Unknown command '{command_key}')")
-        return "skipped"
+        reason = f"Unknown command '{command_key}'"
+        print(f"SKIPPED ({reason})")
+        return {"status": "skipped", "stdout": "", "stderr": "", "skip_reason": reason}
 
     base_cmd = COMMAND_MAPPINGS[command_key].get(env)
     if not base_cmd:
-        print(f"SKIPPED (Command '{command_key}' not mapped for {env})")
-        return "skipped"
-        
+        reason = f"Command '{command_key}' not mapped for {env}"
+        print(f"SKIPPED ({reason})")
+        return {"status": "skipped", "stdout": "", "stderr": "", "skip_reason": reason}
+
     if base_cmd[0] == 'echo':
-        print(f"SKIPPED ({base_cmd[1]})")
-        return "skipped"
+        reason = base_cmd[1]
+        print(f"SKIPPED ({reason})")
+        return {"status": "skipped", "stdout": "", "stderr": "", "skip_reason": reason}
 
     inputs = test.get('inputs', {})
     file_path = inputs.get('file', '')
@@ -142,7 +146,7 @@ def run_test(env, test):
     args = inputs.get('args', [])
 
     workspace_dir = os.path.abspath(os.getcwd())
-    
+
     # Ensure the container has read/write access to the current directory
     docker_cmd = [
         'docker', 'run', '--rm',
@@ -174,12 +178,12 @@ def run_test(env, test):
         result = subprocess.run(docker_cmd, capture_output=True, text=True)
         if evaluate_assertions(test.get('assertions', []), result, workspace_dir):
             print("PASS")
-            return "pass"
+            return {"status": "pass", "stdout": result.stdout, "stderr": result.stderr, "skip_reason": None}
         else:
-            return "fail"
+            return {"status": "fail", "stdout": result.stdout, "stderr": result.stderr, "skip_reason": None}
     except Exception as e:
         print(f"\n    [ERROR] Execution failed: {e}")
-        return "fail"
+        return {"status": "fail", "stdout": "", "stderr": str(e), "skip_reason": None}
 
 def setup_test_data(workspace_dir):
     """Generates dummy DICOM files for testing if they do not exist."""
@@ -338,12 +342,21 @@ def main():
     for env in ENVIRONMENTS:
         print(f"\n--- Environment: {env} ---")
         for test in tests:
-            status = run_test(env, test)
+            run_result = run_test(env, test)
+            status = run_result['status']
             summary[env][status] += 1
             detailed_results.append({
                 'environment': env,
                 'test_id': test.get('id', 'unknown'),
-                'status': status
+                'status': status,
+                'description': test.get('description', ''),
+                'category': test.get('category', ''),
+                'command': test.get('command', ''),
+                'input_file': test.get('inputs', {}).get('file', ''),
+                'assertions': test.get('assertions', []),
+                'stdout': run_result['stdout'],
+                'stderr': run_result['stderr'],
+                'skip_reason': run_result['skip_reason'],
             })
 
     print("\n=== Summary ===")
