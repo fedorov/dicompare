@@ -13,6 +13,7 @@
         .badge-fail { background-color: #dc3545; color: white; }
         .badge-skip { background-color: #ffc107; color: black; }
         #detailsBody tr { cursor: pointer; }
+        #detailsBody td.clickable { cursor: pointer; }
         .assertion-item { font-family: monospace; font-size: 0.85em; background: #f1f3f5; border-radius: 4px; padding: 4px 8px; margin-bottom: 4px; }
         .output-block { font-size: 0.8em; max-height: 200px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; background: #212529; color: #f8f9fa; border-radius: 4px; padding: 0.75rem; }
     </style>
@@ -58,10 +59,8 @@
         <div class="card-body p-0">
             <table class="table table-striped table-hover mb-0">
                 <thead class="table-light">
-                    <tr>
-                        <th>Test ID</th>
-                        <th>Environment</th>
-                        <th>Status</th>
+                    <tr id="detailsHeadRow">
+                        <!-- Populated by JS -->
                     </tr>
                 </thead>
                 <tbody id="detailsBody">
@@ -200,26 +199,69 @@
         `;
 
         // Render Table
+        const environments = Object.keys(data.summary);
+        const theadTr = document.getElementById('detailsHeadRow');
+        theadTr.innerHTML = '<th>Test ID</th>' + environments.map(env => `<th>${env}</th>`).join('');
+
         const tbody = document.getElementById('detailsBody');
         tbody.innerHTML = '';
         
-        // Group tests by Test ID for easier readability
-        const sortedDetails = [...data.details].sort((a, b) => a.test_id.localeCompare(b.test_id));
+        // Group tests by Test ID and map to environments
+        const testsMap = {};
+        data.details.forEach(row => {
+            if (!testsMap[row.test_id]) {
+                testsMap[row.test_id] = { test_id: row.test_id, results: {} };
+            }
+            testsMap[row.test_id].results[row.environment] = row;
+        });
         
-        sortedDetails.forEach(row => {
+        const groupedTests = Object.values(testsMap);
+        
+        // Determine priority for sorting: 1=Fail, 2=Skip, 3=Pass
+        groupedTests.forEach(t => {
+            let hasFail = false;
+            let hasSkip = false;
+            Object.values(t.results).forEach(r => {
+                if (r.status === 'fail') hasFail = true;
+                if (r.status === 'skipped') hasSkip = true;
+            });
+            if (hasFail) t.priority = 1;
+            else if (hasSkip) t.priority = 2;
+            else t.priority = 3;
+        });
+
+        // Sort by priority, then alphabetically by test_id
+        groupedTests.sort((a, b) => {
+            if (a.priority !== b.priority) return a.priority - b.priority;
+            return a.test_id.localeCompare(b.test_id);
+        });
+        
+        groupedTests.forEach(testGroup => {
             const tr = document.createElement('tr');
-            let badgeClass = 'badge-skip';
-            let statusText = 'Skipped';
-
-            if (row.status === 'pass') { badgeClass = 'badge-pass'; statusText = 'Pass'; }
-            if (row.status === 'fail') { badgeClass = 'badge-fail'; statusText = 'Fail'; }
-
-            tr.innerHTML = `
-                <td class="fw-bold text-secondary">${row.test_id}</td>
-                <td>${row.environment}</td>
-                <td><span class="badge ${badgeClass}">${statusText}</span></td>
-            `;
-            tr.addEventListener('click', () => showDetailModal(row));
+            
+            const tdId = document.createElement('td');
+            tdId.className = 'fw-bold text-secondary';
+            tdId.textContent = testGroup.test_id;
+            tr.appendChild(tdId);
+            
+            environments.forEach(env => {
+                const tdEnv = document.createElement('td');
+                const rowData = testGroup.results[env];
+                if (rowData) {
+                    let badgeClass = 'badge-skip';
+                    let statusText = 'Skipped';
+                    if (rowData.status === 'pass') { badgeClass = 'badge-pass'; statusText = 'Pass'; }
+                    if (rowData.status === 'fail') { badgeClass = 'badge-fail'; statusText = 'Fail'; }
+                    
+                    tdEnv.innerHTML = `<span class="badge ${badgeClass}">${statusText}</span>`;
+                    tdEnv.className = 'clickable';
+                    tdEnv.addEventListener('click', () => showDetailModal(rowData));
+                } else {
+                    tdEnv.innerHTML = '<span class="text-muted">-</span>';
+                }
+                tr.appendChild(tdEnv);
+            });
+            
             tbody.appendChild(tr);
         });
     }
