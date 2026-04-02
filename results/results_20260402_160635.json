@@ -1,0 +1,673 @@
+{
+  "timestamp": "20260402_160635",
+  "summary": {
+    "dicom-cpp": {
+      "pass": 8,
+      "fail": 0,
+      "skipped": 2
+    },
+    "dicom-python": {
+      "pass": 7,
+      "fail": 1,
+      "skipped": 2
+    },
+    "dicom-js": {
+      "pass": 7,
+      "fail": 1,
+      "skipped": 2
+    }
+  },
+  "details": [
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-patient-name",
+      "status": "pass",
+      "description": "Verify that the toolkit's equivalent of 'dcmdump' can extract the PatientName.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/CT-MONO2-16-implicit.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "CompressedSamples^CT1"
+        }
+      ],
+      "stdout": "(0010,0010) PN [CompressedSamples^CT1]                  #  22, 1 PatientName\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "api-read-patient-name",
+      "status": "skipped",
+      "description": "Verify that the library's API can read the PatientName from a dataset.",
+      "category": "api",
+      "command": "",
+      "input_file": "test-data/CT-MONO2-16-implicit.dcm",
+      "assertions": [
+        {
+          "type": "tag_value_equals",
+          "value": "CompressedSamples^CT1"
+        }
+      ],
+      "stdout": "",
+      "stderr": "",
+      "skip_reason": "API tests require explicit adapter bindings"
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "api-validate-tid1500",
+      "status": "skipped",
+      "description": "Use a high-level library to read and validate a TID 1500 SR.",
+      "category": "iod-sr",
+      "command": "high-level-sr-reader",
+      "input_file": "test-data/TID1500-SR.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "generated_json_matches_schema",
+          "schema": "schemas/tid1500-schema.json"
+        }
+      ],
+      "stdout": "",
+      "stderr": "",
+      "skip_reason": "Not fully implemented. Requires a valid SR file."
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "file-anonymize-and-compare",
+      "status": "pass",
+      "description": "Anonymize a DICOM file and ensure the output matches a reference.",
+      "category": "cli",
+      "command": "anonymizer",
+      "input_file": "test-data/CT-MONO2-16-implicit.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "files_are_identical",
+          "file_a": "anonymized.dcm",
+          "file_b": "test-data/CT-MONO2-16-implicit-anonymized-ref.dcm"
+        }
+      ],
+      "stdout": "",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-complex-pn",
+      "status": "pass",
+      "description": "Verify parsing of a complex 5-component DICOM Patient Name.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/complex-pn.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "Doe^John^Middle^Dr.^Jr."
+        }
+      ],
+      "stdout": "(0010,0010) PN [Doe^John^Middle^Dr.^Jr.]                #  24, 1 PatientName\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-utf8-chars",
+      "status": "pass",
+      "description": "Verify correct handling of UTF-8 encoded strings (ISO_IR 192).",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/utf8-chars.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "M\u00fcller^J\u00fcrgen"
+        }
+      ],
+      "stdout": "(0010,0010) PN [M\u00fcller^J\u00fcrgen]                        #  16, 1 PatientName\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-datetime",
+      "status": "pass",
+      "description": "Verify parsing of DICOM Date (DA) and Time (TM) value representations.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/datetime.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "20231025"
+        }
+      ],
+      "stdout": "(0008,0020) DA [20231025]                               #   8, 1 StudyDate\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-no-meta-header",
+      "status": "pass",
+      "description": "Verify behavior when reading a DICOM file with no file meta information.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/no-meta.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "No^Meta"
+        }
+      ],
+      "stdout": "(0010,0010) PN [No^Meta]                                #   8, 1 PatientName\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-big-endian",
+      "status": "pass",
+      "description": "Verify reading of an Explicit VR Big Endian file.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/explicit-big-endian.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "BIG^ENDIAN"
+        }
+      ],
+      "stdout": "(0010,0010) PN [BIG^ENDIAN]                             #  10, 1 PatientName\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-latin1-chars",
+      "status": "pass",
+      "description": "Verify correct handling of Latin-1 encoded strings (ISO_IR 100).",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/latin1-chars.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "Ren\u00e9^Test"
+        }
+      ],
+      "stdout": "(0010,0010) PN [Ren\u00e9^Test]                             #  10, 1 PatientName\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-patient-name",
+      "status": "pass",
+      "description": "Verify that the toolkit's equivalent of 'dcmdump' can extract the PatientName.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/CT-MONO2-16-implicit.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "CompressedSamples^CT1"
+        }
+      ],
+      "stdout": "Dataset.file_meta -------------------------------\n(0002,0000) File Meta Information Group Length  UL: 204\n(0002,0001) File Meta Information Version       OB: b'\\x00\\x01'\n(0002,0002) Media Storage SOP Class UID         UI: CT Image Storage\n(0002,0003) Media Storage SOP Instance UID      UI: 1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\n(0002,0010) Transfer Syntax UID                 UI: Implicit VR Little Endian\n(0002,0012) Implementation Class UID            UI: 1.2.826.0.1.3680043.8.498.1\n(0002,0013) Implementation Version Name         SH: 'PYDICOM 3.0.2'\n-------------------------------------------------\n(0010,0010) Patient's Name                      PN: 'CompressedSamples^CT1'\n(0010,0020) Patient ID                          LO: '123456'\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "api-read-patient-name",
+      "status": "skipped",
+      "description": "Verify that the library's API can read the PatientName from a dataset.",
+      "category": "api",
+      "command": "",
+      "input_file": "test-data/CT-MONO2-16-implicit.dcm",
+      "assertions": [
+        {
+          "type": "tag_value_equals",
+          "value": "CompressedSamples^CT1"
+        }
+      ],
+      "stdout": "",
+      "stderr": "",
+      "skip_reason": "API tests require explicit adapter bindings"
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "api-validate-tid1500",
+      "status": "skipped",
+      "description": "Use a high-level library to read and validate a TID 1500 SR.",
+      "category": "iod-sr",
+      "command": "high-level-sr-reader",
+      "input_file": "test-data/TID1500-SR.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "generated_json_matches_schema",
+          "schema": "schemas/tid1500-schema.json"
+        }
+      ],
+      "stdout": "",
+      "stderr": "",
+      "skip_reason": "Not implemented inline. Requires highdicom adapter."
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "file-anonymize-and-compare",
+      "status": "pass",
+      "description": "Anonymize a DICOM file and ensure the output matches a reference.",
+      "category": "cli",
+      "command": "anonymizer",
+      "input_file": "test-data/CT-MONO2-16-implicit.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "files_are_identical",
+          "file_a": "anonymized.dcm",
+          "file_b": "test-data/CT-MONO2-16-implicit-anonymized-ref.dcm"
+        }
+      ],
+      "stdout": "",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-complex-pn",
+      "status": "pass",
+      "description": "Verify parsing of a complex 5-component DICOM Patient Name.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/complex-pn.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "Doe^John^Middle^Dr.^Jr."
+        }
+      ],
+      "stdout": "Dataset.file_meta -------------------------------\n(0002,0000) File Meta Information Group Length  UL: 204\n(0002,0001) File Meta Information Version       OB: b'\\x00\\x01'\n(0002,0002) Media Storage SOP Class UID         UI: CT Image Storage\n(0002,0003) Media Storage SOP Instance UID      UI: 1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\n(0002,0010) Transfer Syntax UID                 UI: Implicit VR Little Endian\n(0002,0012) Implementation Class UID            UI: 1.2.826.0.1.3680043.8.498.1\n(0002,0013) Implementation Version Name         SH: 'PYDICOM 3.0.2'\n-------------------------------------------------\n(0010,0010) Patient's Name                      PN: 'Doe^John^Middle^Dr.^Jr.'\n(0010,0020) Patient ID                          LO: 'PN-123'\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-utf8-chars",
+      "status": "pass",
+      "description": "Verify correct handling of UTF-8 encoded strings (ISO_IR 192).",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/utf8-chars.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "M\u00fcller^J\u00fcrgen"
+        }
+      ],
+      "stdout": "Dataset.file_meta -------------------------------\n(0002,0000) File Meta Information Group Length  UL: 204\n(0002,0001) File Meta Information Version       OB: b'\\x00\\x01'\n(0002,0002) Media Storage SOP Class UID         UI: CT Image Storage\n(0002,0003) Media Storage SOP Instance UID      UI: 1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\n(0002,0010) Transfer Syntax UID                 UI: Implicit VR Little Endian\n(0002,0012) Implementation Class UID            UI: 1.2.826.0.1.3680043.8.498.1\n(0002,0013) Implementation Version Name         SH: 'PYDICOM 3.0.2'\n-------------------------------------------------\n(0008,0005) Specific Character Set              CS: 'ISO_IR 192'\n(0010,0010) Patient's Name                      PN: 'M\u00fcller^J\u00fcrgen'\n(0010,0020) Patient ID                          LO: 'UTF8-123'\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-datetime",
+      "status": "pass",
+      "description": "Verify parsing of DICOM Date (DA) and Time (TM) value representations.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/datetime.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "20231025"
+        }
+      ],
+      "stdout": "Dataset.file_meta -------------------------------\n(0002,0000) File Meta Information Group Length  UL: 204\n(0002,0001) File Meta Information Version       OB: b'\\x00\\x01'\n(0002,0002) Media Storage SOP Class UID         UI: CT Image Storage\n(0002,0003) Media Storage SOP Instance UID      UI: 1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\n(0002,0010) Transfer Syntax UID                 UI: Implicit VR Little Endian\n(0002,0012) Implementation Class UID            UI: 1.2.826.0.1.3680043.8.498.1\n(0002,0013) Implementation Version Name         SH: 'PYDICOM 3.0.2'\n-------------------------------------------------\n(0008,0020) Study Date                          DA: '20231025'\n(0008,0030) Study Time                          TM: '083000.000'\n(0010,0020) Patient ID                          LO: 'DT-123'\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-no-meta-header",
+      "status": "fail",
+      "description": "Verify behavior when reading a DICOM file with no file meta information.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/no-meta.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "No^Meta"
+        }
+      ],
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/local/lib/python3.11/site-packages/pydicom/filereader.py\", line 1078, in dcmread\n    dataset = read_partial(\n              ^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/pydicom/filereader.py\", line 839, in read_partial\n    preamble = read_preamble(fileobj, force)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/site-packages/pydicom/filereader.py\", line 784, in read_preamble\n    raise InvalidDicomError(\npydicom.errors.InvalidDicomError: File is missing DICOM File Meta Information header or the 'DICM' prefix is missing from the header. Use force=True to force reading.\n",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-big-endian",
+      "status": "pass",
+      "description": "Verify reading of an Explicit VR Big Endian file.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/explicit-big-endian.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "BIG^ENDIAN"
+        }
+      ],
+      "stdout": "Dataset.file_meta -------------------------------\n(0002,0000) File Meta Information Group Length  UL: 206\n(0002,0001) File Meta Information Version       OB: b'\\x00\\x01'\n(0002,0002) Media Storage SOP Class UID         UI: CT Image Storage\n(0002,0003) Media Storage SOP Instance UID      UI: 1.2.826.0.1.3680043.8.498.29670751780350633465738069902404294159\n(0002,0010) Transfer Syntax UID                 UI: Explicit VR Big Endian\n(0002,0012) Implementation Class UID            UI: 1.2.826.0.1.3680043.8.498.1\n(0002,0013) Implementation Version Name         SH: 'PYDICOM 3.0.2'\n-------------------------------------------------\n(0010,0010) Patient's Name                      PN: 'BIG^ENDIAN'\n(0010,0020) Patient ID                          LO: 'BE-123'\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-latin1-chars",
+      "status": "pass",
+      "description": "Verify correct handling of Latin-1 encoded strings (ISO_IR 100).",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/latin1-chars.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "Ren\u00e9^Test"
+        }
+      ],
+      "stdout": "Dataset.file_meta -------------------------------\n(0002,0000) File Meta Information Group Length  UL: 204\n(0002,0001) File Meta Information Version       OB: b'\\x00\\x01'\n(0002,0002) Media Storage SOP Class UID         UI: CT Image Storage\n(0002,0003) Media Storage SOP Instance UID      UI: 1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\n(0002,0010) Transfer Syntax UID                 UI: Implicit VR Little Endian\n(0002,0012) Implementation Class UID            UI: 1.2.826.0.1.3680043.8.498.1\n(0002,0013) Implementation Version Name         SH: 'PYDICOM 3.0.2'\n-------------------------------------------------\n(0008,0005) Specific Character Set              CS: 'ISO_IR 100'\n(0010,0010) Patient's Name                      PN: 'Ren\u00e9^Test'\n(0010,0020) Patient ID                          LO: 'LATIN1-123'\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-patient-name",
+      "status": "pass",
+      "description": "Verify that the toolkit's equivalent of 'dcmdump' can extract the PatientName.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/CT-MONO2-16-implicit.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "CompressedSamples^CT1"
+        }
+      ],
+      "stdout": "{\"00020001\":{\"vr\":\"OB\",\"Value\":[{}]},\"00020002\":{\"vr\":\"UI\",\"Value\":[\"1.2.840.10008.5.1.4.1.1.2\"],\"_rawValue\":[\"1.2.840.10008.5.1.4.1.1.2\"]},\"00020003\":{\"vr\":\"UI\",\"Value\":[\"1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\"],\"_rawValue\":[\"1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\"]},\"00020010\":{\"vr\":\"UI\",\"Value\":[\"1.2.840.10008.1.2\"],\"_rawValue\":[\"1.2.840.10008.1.2\"]},\"00020012\":{\"vr\":\"UI\",\"Value\":[\"1.2.826.0.1.3680043.8.498.1\"],\"_rawValue\":[\"1.2.826.0.1.3680043.8.498.1\"]},\"00020013\":{\"vr\":\"SH\",\"Value\":[\"PYDICOM 3.0.2\"],\"_rawValue\":[\"PYDICOM 3.0.2 \"]}}\n{\"00100010\":{\"vr\":\"PN\",\"Value\":[{\"Alphabetic\":\"CompressedSamples^CT1\"}],\"_rawValue\":\"CompressedSamples^CT1\"},\"00100020\":{\"vr\":\"LO\",\"Value\":[\"123456\"],\"_rawValue\":[\"123456\"]}}\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "api-read-patient-name",
+      "status": "skipped",
+      "description": "Verify that the library's API can read the PatientName from a dataset.",
+      "category": "api",
+      "command": "",
+      "input_file": "test-data/CT-MONO2-16-implicit.dcm",
+      "assertions": [
+        {
+          "type": "tag_value_equals",
+          "value": "CompressedSamples^CT1"
+        }
+      ],
+      "stdout": "",
+      "stderr": "",
+      "skip_reason": "API tests require explicit adapter bindings"
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "api-validate-tid1500",
+      "status": "skipped",
+      "description": "Use a high-level library to read and validate a TID 1500 SR.",
+      "category": "iod-sr",
+      "command": "high-level-sr-reader",
+      "input_file": "test-data/TID1500-SR.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "generated_json_matches_schema",
+          "schema": "schemas/tid1500-schema.json"
+        }
+      ],
+      "stdout": "",
+      "stderr": "",
+      "skip_reason": "Not implemented inline."
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "file-anonymize-and-compare",
+      "status": "pass",
+      "description": "Anonymize a DICOM file and ensure the output matches a reference.",
+      "category": "cli",
+      "command": "anonymizer",
+      "input_file": "test-data/CT-MONO2-16-implicit.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "files_are_identical",
+          "file_a": "anonymized.dcm",
+          "file_b": "test-data/CT-MONO2-16-implicit-anonymized-ref.dcm"
+        }
+      ],
+      "stdout": "",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-complex-pn",
+      "status": "pass",
+      "description": "Verify parsing of a complex 5-component DICOM Patient Name.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/complex-pn.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "Doe^John^Middle^Dr.^Jr."
+        }
+      ],
+      "stdout": "{\"00020001\":{\"vr\":\"OB\",\"Value\":[{}]},\"00020002\":{\"vr\":\"UI\",\"Value\":[\"1.2.840.10008.5.1.4.1.1.2\"],\"_rawValue\":[\"1.2.840.10008.5.1.4.1.1.2\"]},\"00020003\":{\"vr\":\"UI\",\"Value\":[\"1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\"],\"_rawValue\":[\"1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\"]},\"00020010\":{\"vr\":\"UI\",\"Value\":[\"1.2.840.10008.1.2\"],\"_rawValue\":[\"1.2.840.10008.1.2\"]},\"00020012\":{\"vr\":\"UI\",\"Value\":[\"1.2.826.0.1.3680043.8.498.1\"],\"_rawValue\":[\"1.2.826.0.1.3680043.8.498.1\"]},\"00020013\":{\"vr\":\"SH\",\"Value\":[\"PYDICOM 3.0.2\"],\"_rawValue\":[\"PYDICOM 3.0.2 \"]}}\n{\"00100010\":{\"vr\":\"PN\",\"Value\":[{\"Alphabetic\":\"Doe^John^Middle^Dr.^Jr.\"}],\"_rawValue\":\"Doe^John^Middle^Dr.^Jr.\"},\"00100020\":{\"vr\":\"LO\",\"Value\":[\"PN-123\"],\"_rawValue\":[\"PN-123\"]}}\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-utf8-chars",
+      "status": "pass",
+      "description": "Verify correct handling of UTF-8 encoded strings (ISO_IR 192).",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/utf8-chars.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "M\u00fcller^J\u00fcrgen"
+        }
+      ],
+      "stdout": "{\"00020001\":{\"vr\":\"OB\",\"Value\":[{}]},\"00020002\":{\"vr\":\"UI\",\"Value\":[\"1.2.840.10008.5.1.4.1.1.2\"],\"_rawValue\":[\"1.2.840.10008.5.1.4.1.1.2\"]},\"00020003\":{\"vr\":\"UI\",\"Value\":[\"1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\"],\"_rawValue\":[\"1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\"]},\"00020010\":{\"vr\":\"UI\",\"Value\":[\"1.2.840.10008.1.2\"],\"_rawValue\":[\"1.2.840.10008.1.2\"]},\"00020012\":{\"vr\":\"UI\",\"Value\":[\"1.2.826.0.1.3680043.8.498.1\"],\"_rawValue\":[\"1.2.826.0.1.3680043.8.498.1\"]},\"00020013\":{\"vr\":\"SH\",\"Value\":[\"PYDICOM 3.0.2\"],\"_rawValue\":[\"PYDICOM 3.0.2 \"]}}\n{\"00080005\":{\"vr\":\"CS\",\"Value\":[\"ISO_IR 192\"],\"_rawValue\":[\"ISO_IR 192\"]},\"00100010\":{\"vr\":\"PN\",\"Value\":[{\"Alphabetic\":\"M\u00fcller^J\u00fcrgen\"}],\"_rawValue\":\"M\u00fcller^J\u00fcrgen\"},\"00100020\":{\"vr\":\"LO\",\"Value\":[\"UTF8-123\"],\"_rawValue\":[\"UTF8-123\"]}}\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-datetime",
+      "status": "pass",
+      "description": "Verify parsing of DICOM Date (DA) and Time (TM) value representations.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/datetime.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "20231025"
+        }
+      ],
+      "stdout": "{\"00020001\":{\"vr\":\"OB\",\"Value\":[{}]},\"00020002\":{\"vr\":\"UI\",\"Value\":[\"1.2.840.10008.5.1.4.1.1.2\"],\"_rawValue\":[\"1.2.840.10008.5.1.4.1.1.2\"]},\"00020003\":{\"vr\":\"UI\",\"Value\":[\"1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\"],\"_rawValue\":[\"1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\"]},\"00020010\":{\"vr\":\"UI\",\"Value\":[\"1.2.840.10008.1.2\"],\"_rawValue\":[\"1.2.840.10008.1.2\"]},\"00020012\":{\"vr\":\"UI\",\"Value\":[\"1.2.826.0.1.3680043.8.498.1\"],\"_rawValue\":[\"1.2.826.0.1.3680043.8.498.1\"]},\"00020013\":{\"vr\":\"SH\",\"Value\":[\"PYDICOM 3.0.2\"],\"_rawValue\":[\"PYDICOM 3.0.2 \"]}}\n{\"00080020\":{\"vr\":\"DA\",\"Value\":[\"20231025\"],\"_rawValue\":[\"20231025\"]},\"00080030\":{\"vr\":\"TM\",\"Value\":[\"083000.000\"],\"_rawValue\":[\"083000.000\"]},\"00100020\":{\"vr\":\"LO\",\"Value\":[\"DT-123\"],\"_rawValue\":[\"DT-123\"]}}\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-no-meta-header",
+      "status": "fail",
+      "description": "Verify behavior when reading a DICOM file with no file meta information.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/no-meta.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "No^Meta"
+        }
+      ],
+      "stdout": "",
+      "stderr": "/usr/local/lib/node_modules/dcmjs/build/dcmjs.js:12879\n\t        throw new Error(\"Invalid DICOM file, expected header is missing\");\n\t        ^\n\nError: Invalid DICOM file, expected header is missing\n    at DicomMessage.readFile (/usr/local/lib/node_modules/dcmjs/build/dcmjs.js:12879:16)\n    at [eval]:1:273\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [eval]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_string:71:3\n\nNode.js v24.14.1\n",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-big-endian",
+      "status": "pass",
+      "description": "Verify reading of an Explicit VR Big Endian file.",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/explicit-big-endian.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "BIG^ENDIAN"
+        }
+      ],
+      "stdout": "{\"00020001\":{\"vr\":\"OB\",\"Value\":[{}]},\"00020002\":{\"vr\":\"UI\",\"Value\":[\"1.2.840.10008.5.1.4.1.1.2\"],\"_rawValue\":[\"1.2.840.10008.5.1.4.1.1.2\"]},\"00020003\":{\"vr\":\"UI\",\"Value\":[\"1.2.826.0.1.3680043.8.498.29670751780350633465738069902404294159\"],\"_rawValue\":[\"1.2.826.0.1.3680043.8.498.29670751780350633465738069902404294159\"]},\"00020010\":{\"vr\":\"UI\",\"Value\":[\"1.2.840.10008.1.2.2\"],\"_rawValue\":[\"1.2.840.10008.1.2.2\"]},\"00020012\":{\"vr\":\"UI\",\"Value\":[\"1.2.826.0.1.3680043.8.498.1\"],\"_rawValue\":[\"1.2.826.0.1.3680043.8.498.1\"]},\"00020013\":{\"vr\":\"SH\",\"Value\":[\"PYDICOM 3.0.2\"],\"_rawValue\":[\"PYDICOM 3.0.2 \"]}}\n{\"00100010\":{\"vr\":\"PN\",\"Value\":[{\"Alphabetic\":\"BIG^ENDIAN\"}],\"_rawValue\":\"BIG^ENDIAN\"},\"00100020\":{\"vr\":\"LO\",\"Value\":[\"BE-123\"],\"_rawValue\":[\"BE-123\"]}}\n",
+      "stderr": "",
+      "skip_reason": null
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-latin1-chars",
+      "status": "pass",
+      "description": "Verify correct handling of Latin-1 encoded strings (ISO_IR 100).",
+      "category": "cli",
+      "command": "dcmdump",
+      "input_file": "test-data/latin1-chars.dcm",
+      "assertions": [
+        {
+          "type": "exit_code",
+          "value": 0
+        },
+        {
+          "type": "stdout_contains",
+          "value": "Ren\u00e9^Test"
+        }
+      ],
+      "stdout": "{\"00020001\":{\"vr\":\"OB\",\"Value\":[{}]},\"00020002\":{\"vr\":\"UI\",\"Value\":[\"1.2.840.10008.5.1.4.1.1.2\"],\"_rawValue\":[\"1.2.840.10008.5.1.4.1.1.2\"]},\"00020003\":{\"vr\":\"UI\",\"Value\":[\"1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\"],\"_rawValue\":[\"1.2.826.0.1.3680043.8.498.71222596987418466927782660263990091132\"]},\"00020010\":{\"vr\":\"UI\",\"Value\":[\"1.2.840.10008.1.2\"],\"_rawValue\":[\"1.2.840.10008.1.2\"]},\"00020012\":{\"vr\":\"UI\",\"Value\":[\"1.2.826.0.1.3680043.8.498.1\"],\"_rawValue\":[\"1.2.826.0.1.3680043.8.498.1\"]},\"00020013\":{\"vr\":\"SH\",\"Value\":[\"PYDICOM 3.0.2\"],\"_rawValue\":[\"PYDICOM 3.0.2 \"]}}\n{\"00080005\":{\"vr\":\"CS\",\"Value\":[\"ISO_IR 192\"],\"_rawValue\":[\"ISO_IR 100\"]},\"00100010\":{\"vr\":\"PN\",\"Value\":[{\"Alphabetic\":\"Ren\u00e9^Test\"}],\"_rawValue\":\"Ren\u00e9^Test\"},\"00100020\":{\"vr\":\"LO\",\"Value\":[\"LATIN1-123\"],\"_rawValue\":[\"LATIN1-123\"]}}\n",
+      "stderr": "",
+      "skip_reason": null
+    }
+  ]
+}
