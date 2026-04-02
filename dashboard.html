@@ -12,6 +12,9 @@
         .badge-pass { background-color: #198754; color: white; }
         .badge-fail { background-color: #dc3545; color: white; }
         .badge-skip { background-color: #ffc107; color: black; }
+        #detailsBody tr { cursor: pointer; }
+        .assertion-item { font-family: monospace; font-size: 0.85em; background: #f1f3f5; border-radius: 4px; padding: 4px 8px; margin-bottom: 4px; }
+        .output-block { font-size: 0.8em; max-height: 200px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; background: #212529; color: #f8f9fa; border-radius: 4px; padding: 0.75rem; }
     </style>
 </head>
 <body>
@@ -69,6 +72,57 @@
     </div>
 </div>
 
+<!-- Test Detail Modal -->
+<div class="modal fade" id="testDetailModal" tabindex="-1" aria-labelledby="testDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title mb-1" id="testDetailModalLabel"></h5>
+                    <div id="modalSubtitle" class="text-muted small"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modalDescription" class="mb-3"></div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-4">
+                        <div class="fw-bold text-muted small text-uppercase">Category</div>
+                        <div id="modalCategory"></div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="fw-bold text-muted small text-uppercase">Command</div>
+                        <div id="modalCommand" class="font-monospace"></div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="fw-bold text-muted small text-uppercase">Input File</div>
+                        <div id="modalInputFile" class="font-monospace small"></div>
+                    </div>
+                </div>
+
+                <div id="modalAssertionsSection" class="mb-3">
+                    <div class="fw-bold text-muted small text-uppercase mb-1">Assertions</div>
+                    <div id="modalAssertions"></div>
+                </div>
+
+                <div id="modalSkipSection" class="mb-3 d-none">
+                    <div class="fw-bold text-muted small text-uppercase mb-1">Skip Reason</div>
+                    <div id="modalSkipReason" class="text-warning fst-italic"></div>
+                </div>
+
+                <div id="modalOutputSection" class="d-none">
+                    <div class="fw-bold text-muted small text-uppercase mb-1">Standard Output</div>
+                    <pre id="modalStdout" class="output-block mb-2"></pre>
+                    <div class="fw-bold text-muted small text-uppercase mb-1">Standard Error</div>
+                    <pre id="modalStderr" class="output-block"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     let summaryChartInstance = null;
 
@@ -156,17 +210,72 @@
             const tr = document.createElement('tr');
             let badgeClass = 'badge-skip';
             let statusText = 'Skipped';
-            
+
             if (row.status === 'pass') { badgeClass = 'badge-pass'; statusText = 'Pass'; }
             if (row.status === 'fail') { badgeClass = 'badge-fail'; statusText = 'Fail'; }
-            
+
             tr.innerHTML = `
                 <td class="fw-bold text-secondary">${row.test_id}</td>
                 <td>${row.environment}</td>
                 <td><span class="badge ${badgeClass}">${statusText}</span></td>
             `;
+            tr.addEventListener('click', () => showDetailModal(row));
             tbody.appendChild(tr);
         });
+    }
+
+    function showDetailModal(row) {
+        const badgeClass = row.status === 'pass' ? 'badge-pass' : row.status === 'fail' ? 'badge-fail' : 'badge-skip';
+        const statusText = row.status === 'pass' ? 'Pass' : row.status === 'fail' ? 'Fail' : 'Skipped';
+
+        document.getElementById('testDetailModalLabel').textContent = row.test_id;
+        document.getElementById('modalSubtitle').innerHTML =
+            `${row.environment} &nbsp;·&nbsp; <span class="badge ${badgeClass}">${statusText}</span>`;
+
+        document.getElementById('modalDescription').textContent = row.description || '';
+
+        document.getElementById('modalCategory').textContent = row.category || '—';
+        document.getElementById('modalCommand').textContent = row.command || '—';
+        document.getElementById('modalInputFile').textContent = row.input_file || '—';
+
+        // Assertions
+        const assertionsEl = document.getElementById('modalAssertions');
+        const assertionsSection = document.getElementById('modalAssertionsSection');
+        const assertions = row.assertions || [];
+        if (assertions.length > 0) {
+            assertionsEl.innerHTML = assertions.map(a => {
+                const parts = Object.entries(a).map(([k, v]) =>
+                    `<span class="text-muted">${k}:</span> ${JSON.stringify(v)}`
+                ).join(' &nbsp; ');
+                return `<div class="assertion-item">${parts}</div>`;
+            }).join('');
+            assertionsSection.classList.remove('d-none');
+        } else {
+            assertionsSection.classList.add('d-none');
+        }
+
+        // Skip reason
+        const skipSection = document.getElementById('modalSkipSection');
+        if (row.status === 'skipped' && row.skip_reason) {
+            document.getElementById('modalSkipReason').textContent = row.skip_reason;
+            skipSection.classList.remove('d-none');
+        } else {
+            skipSection.classList.add('d-none');
+        }
+
+        // Output (shown for fail, and for pass/skip if there's content)
+        const outputSection = document.getElementById('modalOutputSection');
+        const stdout = row.stdout || '';
+        const stderr = row.stderr || '';
+        if (row.status === 'fail' || stdout || stderr) {
+            document.getElementById('modalStdout').textContent = stdout || '(empty)';
+            document.getElementById('modalStderr').textContent = stderr || '(empty)';
+            outputSection.classList.remove('d-none');
+        } else {
+            outputSection.classList.add('d-none');
+        }
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('testDetailModal')).show();
     }
 
     function formatTimestamp(ts) {
