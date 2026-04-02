@@ -3,6 +3,8 @@ import os
 import sys
 import subprocess
 import json
+import glob
+from datetime import datetime
 
 try:
     import yaml
@@ -301,13 +303,24 @@ ds_latin1.save_as('test-data/latin1-chars.dcm', write_like_original=False)
     os.remove(script_path)
 
 def main():
-    yml_file = 'tests.yml'
-    if not os.path.exists(yml_file):
-        print(f"Error: {yml_file} not found in the current directory.")
+    tests_dir = 'tests'
+    if not os.path.exists(tests_dir) or not os.path.isdir(tests_dir):
+        print(f"Error: '{tests_dir}' directory not found in the current directory.")
         sys.exit(1)
 
-    with open(yml_file, 'r') as f:
-        tests = yaml.safe_load(f)
+    tests = []
+    yml_files = glob.glob(os.path.join(tests_dir, '*.yml')) + glob.glob(os.path.join(tests_dir, '*.yaml'))
+    for yml_file in yml_files:
+        if os.path.getsize(yml_file) == 0:
+            continue
+        with open(yml_file, 'r') as f:
+            loaded_tests = yaml.safe_load(f)
+            if isinstance(loaded_tests, list):
+                tests.extend(loaded_tests)
+
+    if not tests:
+        print(f"Error: No valid tests found in '{tests_dir}' directory.")
+        sys.exit(1)
 
     print("=== Starting Cross-Language DICOM Tests ===")
     
@@ -320,16 +333,49 @@ def main():
     setup_test_data(os.path.abspath(os.getcwd()))
     
     summary = {env: {'pass': 0, 'fail': 0, 'skipped': 0} for env in ENVIRONMENTS}
+    detailed_results = []
 
     for env in ENVIRONMENTS:
         print(f"\n--- Environment: {env} ---")
         for test in tests:
             status = run_test(env, test)
             summary[env][status] += 1
+            detailed_results.append({
+                'environment': env,
+                'test_id': test.get('id', 'unknown'),
+                'status': status
+            })
 
     print("\n=== Summary ===")
     for env, counts in summary.items():
         print(f"[{env}] \tPassed: {counts['pass']}, Failed: {counts['fail']}, Skipped: {counts['skipped']}")
+
+    results_dir = 'results'
+    os.makedirs(results_dir, exist_ok=True)
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    results_filename = f"results_{timestamp}.json"
+    results_file = os.path.join(results_dir, results_filename)
+    
+    with open(results_file, 'w') as f:
+        json.dump({
+            'timestamp': timestamp,
+            'summary': summary,
+            'details': detailed_results
+        }, f, indent=2)
+        
+    index_file = os.path.join(results_dir, 'index.json')
+    index_data = []
+    if os.path.exists(index_file):
+        with open(index_file, 'r') as f:
+            try:
+                index_data = json.load(f)
+            except json.JSONDecodeError:
+                pass
+    index_data.append({'filename': results_filename, 'timestamp': timestamp})
+    with open(index_file, 'w') as f:
+        json.dump(index_data, f, indent=2)
+
+    print(f"\nTest results saved to {results_file}")
 
 if __name__ == '__main__':
     main()

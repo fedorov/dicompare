@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DICOM Toolkit Test Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #f8f9fa; padding-top: 2rem; }
+        .card { box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        .badge-pass { background-color: #198754; color: white; }
+        .badge-fail { background-color: #dc3545; color: white; }
+        .badge-skip { background-color: #ffc107; color: black; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <header class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <h1 class="h3 text-primary">DICOM Toolkit Comparison Dashboard</h1>
+        <div>
+            <label for="runSelect" class="form-label me-2 fw-bold">Select Test Run:</label>
+            <select id="runSelect" class="form-select d-inline-block w-auto"></select>
+        </div>
+    </header>
+
+    <div id="errorAlert" class="alert alert-warning d-none" role="alert"></div>
+
+    <div class="row" id="dashboardContent">
+        <!-- Summary Chart -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-white fw-bold">Environment Summary</div>
+                <div class="card-body">
+                    <canvas id="summaryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Stats Text -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white fw-bold">Run Details</div>
+                <div class="card-body" id="runDetailsText">
+                    <p class="text-muted">Loading...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Table -->
+    <div class="card" id="detailsCard">
+        <div class="card-header bg-white fw-bold">Individual Test Results</div>
+        <div class="card-body p-0">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Test ID</th>
+                        <th>Environment</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="detailsBody">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    let summaryChartInstance = null;
+
+    async function init() {
+        try {
+            const response = await fetch('results/index.json');
+            if (!response.ok) throw new Error('Could not load index.json. Ensure you have run tests at least once since the update.');
+            
+            const runs = await response.json();
+            if (runs.length === 0) throw new Error('No test runs found.');
+
+            // Sort by latest first
+            runs.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+
+            const select = document.getElementById('runSelect');
+            runs.forEach(run => {
+                const opt = document.createElement('option');
+                opt.value = run.filename;
+                opt.textContent = formatTimestamp(run.timestamp);
+                select.appendChild(opt);
+            });
+
+            select.addEventListener('change', (e) => loadRun(e.target.value));
+            
+            // Load the most recent run
+            loadRun(runs[0].filename);
+
+        } catch (error) {
+            document.getElementById('errorAlert').textContent = error.message;
+            document.getElementById('errorAlert').classList.remove('d-none');
+            document.getElementById('dashboardContent').classList.add('d-none');
+            document.getElementById('detailsCard').classList.add('d-none');
+        }
+    }
+
+    async function loadRun(filename) {
+        try {
+            const response = await fetch(`results/${filename}`);
+            const data = await response.json();
+            renderDashboard(data);
+        } catch (error) {
+            alert(`Error loading data for ${filename}`);
+        }
+    }
+
+    function renderDashboard(data) {
+        // Render Chart
+        const labels = Object.keys(data.summary);
+        const passed = labels.map(env => data.summary[env].pass);
+        const failed = labels.map(env => data.summary[env].fail);
+        const skipped = labels.map(env => data.summary[env].skipped);
+
+        const ctx = document.getElementById('summaryChart').getContext('2d');
+        if (summaryChartInstance) summaryChartInstance.destroy();
+        summaryChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'Pass', data: passed, backgroundColor: '#198754' },
+                    { label: 'Fail', data: failed, backgroundColor: '#dc3545' },
+                    { label: 'Skipped', data: skipped, backgroundColor: '#ffc107' }
+                ]
+            },
+            options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+        });
+
+        // Render Run Details Text
+        const totalTests = data.details.length;
+        const totalFail = failed.reduce((a, b) => a + b, 0);
+        document.getElementById('runDetailsText').innerHTML = `
+            <p><strong>Timestamp:</strong> ${formatTimestamp(data.timestamp)}</p>
+            <p><strong>Total Executions:</strong> ${totalTests}</p>
+            <p><strong>Overall Health:</strong> ${totalFail === 0 ? '<span class="text-success fw-bold">All tests passing!</span>' : `<span class="text-danger fw-bold">${totalFail} tests failing</span>`}</p>
+        `;
+
+        // Render Table
+        const tbody = document.getElementById('detailsBody');
+        tbody.innerHTML = '';
+        
+        // Group tests by Test ID for easier readability
+        const sortedDetails = [...data.details].sort((a, b) => a.test_id.localeCompare(b.test_id));
+        
+        sortedDetails.forEach(row => {
+            const tr = document.createElement('tr');
+            let badgeClass = 'badge-skip';
+            let statusText = 'Skipped';
+            
+            if (row.status === 'pass') { badgeClass = 'badge-pass'; statusText = 'Pass'; }
+            if (row.status === 'fail') { badgeClass = 'badge-fail'; statusText = 'Fail'; }
+            
+            tr.innerHTML = `
+                <td class="fw-bold text-secondary">${row.test_id}</td>
+                <td>${row.environment}</td>
+                <td><span class="badge ${badgeClass}">${statusText}</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function formatTimestamp(ts) {
+        if (!ts || ts.length < 15) return ts;
+        // 20260402_151552 -> 2026-04-02 15:15:52
+        return `${ts.slice(0,4)}-${ts.slice(4,6)}-${ts.slice(6,8)} ${ts.slice(9,11)}:${ts.slice(11,13)}:${ts.slice(13,15)}`;
+    }
+
+    init();
+</script>
+</body>
+</html>

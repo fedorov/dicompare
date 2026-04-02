@@ -1,0 +1,172 @@
+{
+  "timestamp": "20260402_153514",
+  "summary": {
+    "dicom-cpp": {
+      "pass": 8,
+      "fail": 0,
+      "skipped": 2
+    },
+    "dicom-python": {
+      "pass": 7,
+      "fail": 1,
+      "skipped": 2
+    },
+    "dicom-js": {
+      "pass": 7,
+      "fail": 1,
+      "skipped": 2
+    }
+  },
+  "details": [
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-patient-name",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "api-read-patient-name",
+      "status": "skipped"
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "api-validate-tid1500",
+      "status": "skipped"
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "file-anonymize-and-compare",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-complex-pn",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-utf8-chars",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-datetime",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-no-meta-header",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-big-endian",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-cpp",
+      "test_id": "cli-dcmdump-latin1-chars",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-patient-name",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "api-read-patient-name",
+      "status": "skipped"
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "api-validate-tid1500",
+      "status": "skipped"
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "file-anonymize-and-compare",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-complex-pn",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-utf8-chars",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-datetime",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-no-meta-header",
+      "status": "fail"
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-big-endian",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-python",
+      "test_id": "cli-dcmdump-latin1-chars",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-patient-name",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "api-read-patient-name",
+      "status": "skipped"
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "api-validate-tid1500",
+      "status": "skipped"
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "file-anonymize-and-compare",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-complex-pn",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-utf8-chars",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-datetime",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-no-meta-header",
+      "status": "fail"
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-big-endian",
+      "status": "pass"
+    },
+    {
+      "environment": "dicom-js",
+      "test_id": "cli-dcmdump-latin1-chars",
+      "status": "pass"
+    }
+  ]
+}
