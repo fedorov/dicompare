@@ -8,7 +8,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         body { background-color: #f8f9fa; padding-top: 2rem; }
-        .card { box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        .card { box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 1.5rem; }
         .badge-pass { background-color: #198754; color: white; }
         .badge-fail { background-color: #dc3545; color: white; }
         .badge-skip { background-color: #ffc107; color: black; }
@@ -34,7 +34,7 @@
     <div class="row" id="dashboardContent">
         <!-- Summary Chart -->
         <div class="col-lg-6">
-            <div class="card">
+            <div class="card h-100">
                 <div class="card-header bg-white fw-bold">Environment Summary</div>
                 <div class="card-body">
                     <canvas id="summaryChart"></canvas>
@@ -44,7 +44,7 @@
 
         <!-- Summary Stats Text -->
         <div class="col-lg-6">
-            <div class="card h-100">
+            <div class="card">
                 <div class="card-header bg-white fw-bold">Run Details</div>
                 <div class="card-body" id="runDetailsText">
                     <p class="text-muted">Loading...</p>
